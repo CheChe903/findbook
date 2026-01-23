@@ -2,6 +2,9 @@ package com.example.findbook.integration;
 
 import com.example.findbook.config.Data4LibraryProperties;
 import com.example.findbook.exception.ExternalServiceException;
+import com.example.findbook.integration.xml.BookDetailResponseXml;
+import com.example.findbook.integration.xml.BookSearchResponseXml;
+import com.example.findbook.integration.xml.LibrarySearchResponseXml;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.dataformat.xml.XmlMapper;
 import org.springframework.boot.web.client.RestTemplateBuilder;
@@ -11,10 +14,8 @@ import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
-import org.springframework.web.util.UriUtils;
 
 import java.net.URI;
-import java.nio.charset.StandardCharsets;
 
 @Component
 public class Data4LibraryHttpClient implements Data4LibraryClient {
@@ -31,7 +32,7 @@ public class Data4LibraryHttpClient implements Data4LibraryClient {
 
     public BookSearchResponseXml searchBooks(String keyword, int pageNo, int pageSize) {
         MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
-        params.add("title", UriUtils.encodeQueryParam(keyword, StandardCharsets.UTF_8));
+        params.add("title", keyword);
         params.add("pageNo", String.valueOf(pageNo));
         params.add("pageSize", String.valueOf(pageSize));
         byte[] xml = get("/srchBooks", params);
@@ -77,7 +78,8 @@ public class Data4LibraryHttpClient implements Data4LibraryClient {
         String url = UriComponentsBuilder
                 .fromHttpUrl(properties.baseUrl() + path)
                 .queryParams(allParams)
-                .build(true)
+                .build()
+                .encode()
                 .toUriString();
         try {
             byte[] xml = restTemplate.getForObject(URI.create(url), byte[].class);

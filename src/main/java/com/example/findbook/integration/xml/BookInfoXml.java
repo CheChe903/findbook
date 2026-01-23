@@ -1,8 +1,8 @@
-package com.example.findbook.integration;
+package com.example.findbook.integration.xml;
 
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlProperty;
 
-public class BookDocXml {
+public class BookInfoXml {
     @JacksonXmlProperty(localName = "bookname")
     private String bookName;
 

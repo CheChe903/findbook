@@ -1,5 +1,6 @@
 package com.example.findbook.integration;
 
+import com.example.findbook.integration.xml.BookSearchResponseXml;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.dataformat.xml.XmlMapper;
 import org.junit.jupiter.api.Test;
