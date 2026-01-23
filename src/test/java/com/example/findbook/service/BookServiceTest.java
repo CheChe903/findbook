@@ -6,11 +6,13 @@ import com.example.findbook.dto.BookSearchResponse;
 import com.example.findbook.dto.NearestLibraryResponse;
 import com.example.findbook.integration.BookDetailResponseXml;
 import com.example.findbook.integration.BookDetailXml;
+import com.example.findbook.integration.BookDocsXml;
 import com.example.findbook.integration.BookDocXml;
 import com.example.findbook.integration.BookInfoXml;
 import com.example.findbook.integration.BookSearchResponseXml;
 import com.example.findbook.integration.Data4LibraryClient;
 import com.example.findbook.integration.LibrarySearchResponseXml;
+import com.example.findbook.integration.LibraryListXml;
 import com.example.findbook.integration.LibraryXml;
 import org.junit.jupiter.api.Test;
 
@@ -55,7 +57,7 @@ class BookServiceTest {
             doc.setAuthors("유발 하라리");
             doc.setPublisher("김영사");
             doc.setPublicationYear("2015");
-            response.setDocs(List.of(doc));
+            response.setDocs(new BookDocsXml(List.of(doc)));
             return response;
         }
 
@@ -93,7 +95,7 @@ class BookServiceTest {
             far.setAddress("서울시");
 
             LibrarySearchResponseXml response = new LibrarySearchResponseXml();
-            response.setLibs(List.of(near, far));
+            response.setLibs(new LibraryListXml(List.of(near, far)));
             return response;
         }
     }

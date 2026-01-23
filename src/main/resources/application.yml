@@ -1,6 +1,6 @@
 spring:
   config:
-    import: "optional:application-private.yml"
+    import: "optional:classpath:application-private.yml"
 
 app:
   station:

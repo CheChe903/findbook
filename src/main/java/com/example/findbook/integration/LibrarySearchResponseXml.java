@@ -9,18 +9,17 @@ import java.util.List;
 
 @JacksonXmlRootElement(localName = "response")
 public class LibrarySearchResponseXml {
-    @JacksonXmlElementWrapper(localName = "libs")
-    @JacksonXmlProperty(localName = "lib")
-    private List<LibraryXml> libs = new ArrayList<>();
+    @JacksonXmlProperty(localName = "libs")
+    private LibraryListXml libs;
 
     @JacksonXmlProperty(localName = "error")
     private String error;
 
     public List<LibraryXml> getLibs() {
-        return libs;
+        return libs == null ? List.of() : libs.getLibs();
     }
 
-    public void setLibs(List<LibraryXml> libs) {
+    public void setLibs(LibraryListXml libs) {
         this.libs = libs;
     }
 

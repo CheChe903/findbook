@@ -12,9 +12,8 @@ public class BookSearchResponseXml {
     @JacksonXmlProperty(localName = "numFound")
     private int numFound;
 
-    @JacksonXmlElementWrapper(localName = "docs")
-    @JacksonXmlProperty(localName = "doc")
-    private List<BookDocXml> docs = new ArrayList<>();
+    @JacksonXmlProperty(localName = "docs")
+    private BookDocsXml docs;
 
     @JacksonXmlProperty(localName = "error")
     private String error;
@@ -28,10 +27,10 @@ public class BookSearchResponseXml {
     }
 
     public List<BookDocXml> getDocs() {
-        return docs;
+        return docs == null ? List.of() : docs.getDocs();
     }
 
-    public void setDocs(List<BookDocXml> docs) {
+    public void setDocs(BookDocsXml docs) {
         this.docs = docs;
     }
 

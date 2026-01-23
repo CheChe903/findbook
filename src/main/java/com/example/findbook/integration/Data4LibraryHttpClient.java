@@ -11,6 +11,10 @@ import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
+import org.springframework.web.util.UriUtils;
+
+import java.net.URI;
+import java.nio.charset.StandardCharsets;
 
 @Component
 public class Data4LibraryHttpClient implements Data4LibraryClient {
@@ -27,10 +31,10 @@ public class Data4LibraryHttpClient implements Data4LibraryClient {
 
     public BookSearchResponseXml searchBooks(String keyword, int pageNo, int pageSize) {
         MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
-        params.add("keyword", keyword);
+        params.add("keyword", UriUtils.encodeQueryParam(keyword, StandardCharsets.UTF_8));
         params.add("pageNo", String.valueOf(pageNo));
         params.add("pageSize", String.valueOf(pageSize));
-        String xml = get("/srchBooks", params);
+        byte[] xml = get("/srchBooks", params);
         BookSearchResponseXml response = read(xml, BookSearchResponseXml.class);
         if (response.getError() != null && !response.getError().isBlank()) {
             throw new ExternalServiceException(response.getError());
@@ -42,7 +46,7 @@ public class Data4LibraryHttpClient implements Data4LibraryClient {
         MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
         params.add("isbn13", isbn13);
         params.add("loaninfoYN", "Y");
-        String xml = get("/srchDtlList", params);
+        byte[] xml = get("/srchDtlList", params);
         BookDetailResponseXml response = read(xml, BookDetailResponseXml.class);
         if (response.getError() != null && !response.getError().isBlank()) {
             throw new ExternalServiceException(response.getError());
@@ -56,7 +60,7 @@ public class Data4LibraryHttpClient implements Data4LibraryClient {
         params.add("region", region);
         params.add("pageNo", String.valueOf(pageNo));
         params.add("pageSize", String.valueOf(pageSize));
-        String xml = get("/libSrchByBook", params);
+        byte[] xml = get("/libSrchByBook", params);
         LibrarySearchResponseXml response = read(xml, LibrarySearchResponseXml.class);
         if (response.getError() != null && !response.getError().isBlank()) {
             throw new ExternalServiceException(response.getError());
@@ -64,7 +68,10 @@ public class Data4LibraryHttpClient implements Data4LibraryClient {
         return response;
     }
 
-    private String get(String path, MultiValueMap<String, String> params) {
+    private byte[] get(String path, MultiValueMap<String, String> params) {
+        if (properties.authKey() == null || properties.authKey().isBlank()) {
+            throw new ExternalServiceException("data4library API 키가 설정되지 않았습니다.");
+        }
         MultiValueMap<String, String> allParams = new LinkedMultiValueMap<>(params);
         allParams.add("authKey", properties.authKey());
         String url = UriComponentsBuilder
@@ -73,13 +80,17 @@ public class Data4LibraryHttpClient implements Data4LibraryClient {
                 .build(true)
                 .toUriString();
         try {
-            return restTemplate.getForObject(url, String.class);
+            byte[] xml = restTemplate.getForObject(URI.create(url), byte[].class);
+            if (xml == null || xml.length == 0) {
+                throw new ExternalServiceException("data4library 응답이 비어있습니다.");
+            }
+            return xml;
         } catch (RestClientException ex) {
             throw new ExternalServiceException("data4library 호출 실패", ex);
         }
     }
 
-    private <T> T read(String xml, Class<T> type) {
+    private <T> T read(byte[] xml, Class<T> type) {
         try {
             return xmlMapper.readValue(xml, type);
         } catch (Exception ex) {

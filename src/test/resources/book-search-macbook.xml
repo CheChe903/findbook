@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<response>
+  <request>
+    <keyword>맥북</keyword>
+    <sort>loan_count</sort>
+    <direction>desc</direction>
+    <exactMatch>false</exactMatch>
+    <pageNo>1</pageNo>
+    <pageSize>10</pageSize>
+  </request>
+  <numFound>6</numFound>
+  <docs>
+    <doc>
+      <bookname><![CDATA[죽은 남편이 돌아왔다 :제인도 장편소설 ]]></bookname>
+      <authors><![CDATA[지은이: 제인도]]></authors>
+      <publisher><![CDATA[팩토리나인]]></publisher>
+      <publication_year><![CDATA[2023]]></publication_year>
+      <isbn13><![CDATA[9791165348274]]></isbn13>
+      <bookImageURL><![CDATA[https://image.aladin.co.kr/product/32825/72/cover/k012936807_1.jpg]]></bookImageURL>
+      <bookDtlUrl><![CDATA[https://data4library.kr/bookV?seq=6789617]]></bookDtlUrl>
+    </doc>
+    <doc>
+      <bookname><![CDATA[죽은 남편이 돌아왔다 :제인도 장편소설 ]]></bookname>
+      <authors><![CDATA[지은이: 제인도]]></authors>
+      <publisher><![CDATA[팩토리나인]]></publisher>
+      <publication_year><![CDATA[2023]]></publication_year>
+      <isbn13><![CDATA[9791165348281]]></isbn13>
+      <bookImageURL><![CDATA[https://image.aladin.co.kr/product/32825/74/cover/k202936807_1.jpg]]></bookImageURL>
+      <bookDtlUrl><![CDATA[https://data4library.kr/bookV?seq=6789616]]></bookDtlUrl>
+    </doc>
+    <doc>
+      <bookname><![CDATA[(파워블로거) 맥북의 기타 독학교실 :충실한 기타 이론과 50곡의 다양한 연주법으로 배우는 ]]></bookname>
+      <authors><![CDATA[김경태 지음]]></authors>
+      <publisher><![CDATA[멘토르출판사]]></publisher>
+      <publication_year><![CDATA[2012]]></publication_year>
+      <isbn13><![CDATA[9788963051109]]></isbn13>
+      <bookImageURL><![CDATA[http://image.aladin.co.kr/product/1771/84/cover/8963051102_3.jpg]]></bookImageURL>
+      <bookDtlUrl><![CDATA[https://data4library.kr/bookV?seq=1852136]]></bookDtlUrl>
+    </doc>
+  </docs>
+</response>
