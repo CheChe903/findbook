@@ -2,5 +2,9 @@
 .gradle/
 build/
 
+# IDE
+.idea/
+*.iml
+
 # Private config
 src/main/resources/application-private.yml

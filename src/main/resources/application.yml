@@ -1,3 +1,14 @@
 spring:
   config:
     import: "optional:application-private.yml"
+
+app:
+  station:
+    name: "암사역"
+    latitude: 37.55017888309653
+    longitude: 127.12756000306506
+
+external:
+  data4library:
+    base-url: "http://data4library.kr/api"
+    region: "11"
