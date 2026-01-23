@@ -11,12 +11,21 @@
 </head>
 <body>
 <div class="page">
+    <nav class="navbar">
+        <a class="brand" href="/">
+            <img class="brand-icon" src="/images/raccoon.svg" alt="홈">
+            <span>동네</span>
+        </a>
+    </nav>
     <header class="topbar">
         <div>
             <h1>가까운 도서관</h1>
             <p class="subtitle">기준 역: <span class="em" th:text="${stationName}">암사역</span></p>
         </div>
-        <a class="ghost" href="/">다시 검색</a>
+        <div class="topbar-actions">
+            <img class="topbar-mascot" src="/images/raccoon.svg" alt="너구리 캐릭터">
+            <a class="ghost" href="/">다시 검색</a>
+        </div>
     </header>
 
     <section class="card" th:if="${errorMessage}">

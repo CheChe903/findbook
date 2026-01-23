@@ -1,0 +1,16 @@
+<svg width="240" height="240" viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Raccoon mascot">
+  <rect width="240" height="240" rx="48" fill="#f5f5f4"/>
+  <circle cx="120" cy="140" r="60" fill="#d9d5cf"/>
+  <circle cx="70" cy="90" r="30" fill="#d9d5cf"/>
+  <circle cx="170" cy="90" r="30" fill="#d9d5cf"/>
+  <circle cx="70" cy="90" r="18" fill="#f5f5f4"/>
+  <circle cx="170" cy="90" r="18" fill="#f5f5f4"/>
+  <rect x="60" y="120" width="120" height="40" rx="20" fill="#3d3b38"/>
+  <circle cx="90" cy="140" r="16" fill="#ffffff"/>
+  <circle cx="150" cy="140" r="16" fill="#ffffff"/>
+  <circle cx="90" cy="140" r="6" fill="#2f3437"/>
+  <circle cx="150" cy="140" r="6" fill="#2f3437"/>
+  <circle cx="120" cy="168" r="10" fill="#2f3437"/>
+  <path d="M105 178c10 10 20 10 30 0" stroke="#2f3437" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M70 200c20 10 80 10 100 0" stroke="#c7c1b9" stroke-width="6" fill="none" stroke-linecap="round"/>
+</svg>
