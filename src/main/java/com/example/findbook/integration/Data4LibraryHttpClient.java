@@ -31,7 +31,7 @@ public class Data4LibraryHttpClient implements Data4LibraryClient {
 
     public BookSearchResponseXml searchBooks(String keyword, int pageNo, int pageSize) {
         MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
-        params.add("keyword", UriUtils.encodeQueryParam(keyword, StandardCharsets.UTF_8));
+        params.add("title", UriUtils.encodeQueryParam(keyword, StandardCharsets.UTF_8));
         params.add("pageNo", String.valueOf(pageNo));
         params.add("pageSize", String.valueOf(pageSize));
         byte[] xml = get("/srchBooks", params);
