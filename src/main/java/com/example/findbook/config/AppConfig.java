@@ -4,6 +4,6 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Configuration;
 
 @Configuration
-@EnableConfigurationProperties({Data4LibraryProperties.class, StationProperties.class})
+@EnableConfigurationProperties({Data4LibraryProperties.class, NaverProperties.class})
 public class AppConfig {
 }

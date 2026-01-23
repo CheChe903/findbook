@@ -1,9 +1,9 @@
 package com.example.findbook.service;
 
 import com.example.findbook.config.Data4LibraryProperties;
-import com.example.findbook.config.StationProperties;
 import com.example.findbook.dto.BookSearchResponse;
 import com.example.findbook.dto.NearestLibraryResponse;
+import com.example.findbook.dto.StationLocation;
 import com.example.findbook.integration.Data4LibraryClient;
 import com.example.findbook.integration.xml.BookDetailResponseXml;
 import com.example.findbook.integration.xml.BookDetailXml;
@@ -21,24 +21,30 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class BookServiceTest {
-    private final StationProperties station = new StationProperties("암사역", 37.55017888309653, 127.12756000306506);
     private final Data4LibraryProperties apiProps = new Data4LibraryProperties("http://data4library.kr/api", "test", "11");
 
     @Test
     void findsNearestLibraryAmongHoldingLibraries() {
         Data4LibraryClient client = new FakeData4LibraryClient();
-        BookService service = new BookService(client, station, apiProps);
+        BookService service = new BookService(client, apiProps);
 
-        NearestLibraryResponse response = service.findNearestLibrary("9788934972464");
+        NearestLibraryResponse response = service.findNearestLibrary(
+                "9788934972464",
+                new StationLocation("암사역", 37.55017888309653, 127.12756000306506),
+                5.0
+        );
 
         assertThat(response.library().name()).isEqualTo("Near Library");
         assertThat(response.distanceKm()).isEqualTo(0.0);
+        assertThat(response.librariesCount()).isEqualTo(1);
+        assertThat(response.totalLibrariesCount()).isEqualTo(2);
+        assertThat(response.libraries()).hasSize(1);
     }
 
     @Test
     void mapsBookSearchResults() {
         Data4LibraryClient client = new FakeData4LibraryClient();
-        BookService service = new BookService(client, station, apiProps);
+        BookService service = new BookService(client, apiProps);
 
         BookSearchResponse response = service.searchBooks("역사", 1, 2);
 

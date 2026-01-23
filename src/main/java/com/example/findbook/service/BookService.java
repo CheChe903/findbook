@@ -1,11 +1,12 @@
 package com.example.findbook.service;
 
 import com.example.findbook.config.Data4LibraryProperties;
-import com.example.findbook.config.StationProperties;
 import com.example.findbook.dto.BookSearchResponse;
 import com.example.findbook.dto.BookSummary;
+import com.example.findbook.dto.LibraryDistanceSummary;
 import com.example.findbook.dto.LibrarySummary;
 import com.example.findbook.dto.NearestLibraryResponse;
+import com.example.findbook.dto.StationLocation;
 import com.example.findbook.exception.NotFoundException;
 import com.example.findbook.integration.Data4LibraryClient;
 import com.example.findbook.integration.Data4LibraryMapper;
@@ -13,6 +14,7 @@ import com.example.findbook.integration.xml.BookDetailResponseXml;
 import com.example.findbook.integration.xml.BookInfoXml;
 import com.example.findbook.integration.xml.BookSearchResponseXml;
 import com.example.findbook.integration.xml.LibrarySearchResponseXml;
+import com.example.findbook.integration.xml.LibraryXml;
 import com.example.findbook.util.DistanceCalculator;
 import org.springframework.stereotype.Service;
 
@@ -25,22 +27,21 @@ import java.util.Objects;
 public class BookService {
     private static final int LIBRARY_PAGE_NO = 1;
     private static final int LIBRARY_PAGE_SIZE = 200;
+    private static final double DEFAULT_RADIUS_KM = 5.0;
 
     private final Data4LibraryClient client;
-    private final StationProperties stationProperties;
     private final Data4LibraryProperties data4LibraryProperties;
     private final Data4LibraryMapper mapper = new Data4LibraryMapper();
 
     public BookService(Data4LibraryClient client,
-                       StationProperties stationProperties,
                        Data4LibraryProperties data4LibraryProperties) {
         this.client = client;
-        this.stationProperties = stationProperties;
         this.data4LibraryProperties = data4LibraryProperties;
     }
 
     public BookSearchResponse searchBooks(String keyword, int pageNo, int pageSize) {
-        BookSearchResponseXml response = client.searchBooks(keyword, pageNo, pageSize);
+        String normalizedKeyword = normalizeKeyword(keyword);
+        BookSearchResponseXml response = client.searchBooks(normalizedKeyword, pageNo, pageSize);
         List<BookSummary> books = response.getDocs().stream()
                 .map(mapper::toBookSummary)
                 .filter(Objects::nonNull)
@@ -48,7 +49,8 @@ public class BookService {
         return new BookSearchResponse(keyword, pageNo, pageSize, response.getNumFound(), books);
     }
 
-    public NearestLibraryResponse findNearestLibrary(String isbn13) {
+    public NearestLibraryResponse findNearestLibrary(String isbn13, StationLocation station, Double radiusKm) {
+        double effectiveRadius = normalizeRadius(radiusKm);
         BookSummary book = getBookSummary(isbn13);
         LibrarySearchResponseXml libraries = client.searchLibrariesByBook(
                 isbn13,
@@ -57,24 +59,40 @@ public class BookService {
                 LIBRARY_PAGE_SIZE
         );
 
-        Optional<LibraryDistance> nearest = libraries.getLibs().stream()
-                .map(mapper::toLibrarySummary)
-                .flatMap(Optional::stream)
-                .map(this::toLibraryDistance)
-                .min(Comparator.comparingDouble(LibraryDistance::distanceKm));
-
-        if (nearest.isEmpty()) {
+        List<LibraryXml> libraryList = Optional.ofNullable(libraries.getLibs()).orElse(List.of());
+        if (libraryList.isEmpty()) {
             throw new NotFoundException("가까운 도서관을 찾을 수 없습니다.");
         }
 
-        LibrarySummary library = nearest.get().library();
+        List<LibraryDistance> distances = libraryList.stream()
+                .map(mapper::toLibrarySummary)
+                .flatMap(Optional::stream)
+                .map(library -> toLibraryDistance(library, station))
+                .sorted(Comparator.comparingDouble(LibraryDistance::distanceKm))
+                .toList();
+
+        List<LibraryDistance> filtered = distances.stream()
+                .filter(distance -> distance.distanceKm() <= effectiveRadius)
+                .toList();
+        if (filtered.isEmpty()) {
+            throw new NotFoundException(String.format("반경 %.0fkm 내 도서관을 찾을 수 없습니다.", effectiveRadius));
+        }
+
+        LibraryDistance nearest = filtered.get(0);
+        LibrarySummary library = nearest.library();
+        List<LibraryDistanceSummary> librarySummaries = filtered.stream()
+                .map(distance -> new LibraryDistanceSummary(distance.library(), distance.distanceKm()))
+                .toList();
         return new NearestLibraryResponse(
-                stationProperties.name(),
-                stationProperties.latitude(),
-                stationProperties.longitude(),
+                station.name(),
+                station.latitude(),
+                station.longitude(),
                 book,
                 library,
-                nearest.get().distanceKm()
+                nearest.distanceKm(),
+                filtered.size(),
+                libraryList.size(),
+                librarySummaries
         );
     }
 
@@ -88,10 +106,10 @@ public class BookService {
         return summary;
     }
 
-    private LibraryDistance toLibraryDistance(LibrarySummary library) {
+    private LibraryDistance toLibraryDistance(LibrarySummary library, StationLocation station) {
         double distance = DistanceCalculator.haversine(
-                stationProperties.latitude(),
-                stationProperties.longitude(),
+                station.latitude(),
+                station.longitude(),
                 library.latitude(),
                 library.longitude()
         );
@@ -99,5 +117,20 @@ public class BookService {
     }
 
     private record LibraryDistance(LibrarySummary library, double distanceKm) {
+    }
+
+    private String normalizeKeyword(String keyword) {
+        if (keyword == null) {
+            return "";
+        }
+        String normalized = keyword.replaceAll("\\s+", "");
+        return normalized.isBlank() ? keyword : normalized;
+    }
+
+    private double normalizeRadius(Double radiusKm) {
+        if (radiusKm == null || radiusKm.isNaN() || radiusKm <= 0) {
+            return DEFAULT_RADIUS_KM;
+        }
+        return radiusKm;
     }
 }

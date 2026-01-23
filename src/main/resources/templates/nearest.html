@@ -4,35 +4,157 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>가까운 도서관</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;600;700&display=swap">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+          integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
     <link rel="stylesheet" href="/css/styles.css">
 </head>
 <body>
 <div class="page">
-    <header class="header">
-        <h1>가까운 도서관</h1>
-        <p class="subtitle">기준 역: <span class="em" th:text="${stationName}">암사역</span></p>
-        <a class="link" href="/">다시 검색</a>
+    <header class="topbar">
+        <div>
+            <h1>가까운 도서관</h1>
+            <p class="subtitle">기준 역: <span class="em" th:text="${stationName}">암사역</span></p>
+        </div>
+        <a class="ghost" href="/">다시 검색</a>
     </header>
 
     <section class="card" th:if="${errorMessage}">
         <p class="error" th:text="${errorMessage}">에러</p>
     </section>
 
-    <section class="card" th:if="${response}">
-        <h2 th:text="${response.book.title}">도서 제목</h2>
-        <p class="meta" th:text="${response.book.authors}">저자</p>
-        <p class="meta" th:text="${response.book.publisher}">출판사</p>
+    <section class="detail" th:if="${response}">
+        <form class="radius-form" action="/nearest" method="get">
+            <input type="hidden" name="isbn13" th:value="${response.book.isbn13}">
+            <input type="hidden" name="station" th:value="${stationName}">
+            <label for="radiusKm">반경</label>
+            <select id="radiusKm" name="radiusKm" onchange="this.form.submit()">
+                <option value="1" th:selected="${radiusKm == 1}">1km</option>
+                <option value="3" th:selected="${radiusKm == 3}">3km</option>
+                <option value="5" th:selected="${radiusKm == 5}">5km</option>
+                <option value="10" th:selected="${radiusKm == 10}">10km</option>
+            </select>
+        </form>
+        <div class="book-panel">
+            <div class="cover">
+                <img th:if="${#strings.isEmpty(response.book.imageUrl) == false}" th:src="${response.book.imageUrl}" alt="책 표지">
+                <div class="cover-placeholder" th:if="${#strings.isEmpty(response.book.imageUrl)}">NO IMAGE</div>
+            </div>
+            <div class="book-body">
+                <h2 th:text="${response.book.title}">도서 제목</h2>
+                <p class="meta" th:text="${response.book.authors}">저자</p>
+                <p class="meta" th:text="${response.book.publisher}">출판사</p>
+                <a class="link" th:if="${response.book.detailUrl}" th:href="${response.book.detailUrl}" target="_blank">도서 정보</a>
+            </div>
+        </div>
 
-        <div class="divider"></div>
+        <div id="map" class="map"
+             th:attr="data-station-lat=${response.stationLatitude},
+                      data-station-lng=${response.stationLongitude},
+                      data-station-name=${response.stationName}">
+        </div>
 
-        <h3 th:text="${response.library.name}">도서관</h3>
-        <p class="meta" th:text="${response.library.address}">주소</p>
-        <p class="meta" th:text="${response.library.tel}">전화번호</p>
-        <p class="meta" th:text="${response.library.operatingTime}">운영시간</p>
-        <p class="meta" th:text="${response.library.closed}">휴관일</p>
-        <p class="distance">거리: <span class="em" th:text="${#numbers.formatDecimal(response.distanceKm,1,2)}">0.00</span> km</p>
-        <a class="link" th:if="${response.library.homepage}" th:href="${response.library.homepage}" target="_blank">홈페이지</a>
+        <div class="library-panel">
+            <div class="library-head">
+                <h3 th:text="${response.library.name}">도서관</h3>
+                <span class="pill">거리 <span th:text="${#numbers.formatDecimal(response.distanceKm,1,2)}">0.00</span> km</span>
+            </div>
+            <p class="meta" th:text="${response.library.address}">주소</p>
+            <p class="meta" th:text="${response.library.tel}">전화번호</p>
+            <p class="meta" th:text="${response.library.operatingTime}">운영시간</p>
+            <p class="meta" th:text="${response.library.closed}">휴관일</p>
+            <p class="meta">
+                보유 도서관 수:
+                <span th:text="${response.librariesCount}">0</span>곳 / 전체
+                <span th:text="${response.totalLibrariesCount}">0</span>곳
+            </p>
+            <p class="meta">
+                역 위치: <span th:text="${#numbers.formatDecimal(response.stationLatitude,1,6)}">0</span>,
+                <span th:text="${#numbers.formatDecimal(response.stationLongitude,1,6)}">0</span>
+            </p>
+            <p class="meta">
+                도서관 위치: <span th:text="${#numbers.formatDecimal(response.library.latitude,1,6)}">0</span>,
+                <span th:text="${#numbers.formatDecimal(response.library.longitude,1,6)}">0</span>
+            </p>
+            <a class="button" th:if="${response.library.homepage}" th:href="${response.library.homepage}" target="_blank">홈페이지</a>
+        </div>
+
+        <div class="list-panel">
+            <h4>보유 도서관 목록 <span class="muted">(반경 <span th:text="${radiusKm}">5</span>km 기준)</span></h4>
+            <ul class="library-list">
+                <li class="library-item"
+                    th:each="item : ${response.libraries}"
+                    th:attr="data-lat=${item.library.latitude},
+                             data-lng=${item.library.longitude},
+                             data-name=${item.library.name}">
+                    <div class="library-main">
+                        <div>
+                            <strong th:text="${item.library.name}">도서관명</strong>
+                            <p class="meta" th:text="${item.library.address}">주소</p>
+                            <p class="meta" th:text="${item.library.tel}">전화번호</p>
+                        </div>
+                        <div class="library-actions">
+                            <span class="pill">거리 <span th:text="${#numbers.formatDecimal(item.distanceKm,1,2)}">0.00</span> km</span>
+                            <a class="link" th:if="${item.library.homepage}" th:href="${item.library.homepage}" target="_blank">홈페이지</a>
+                        </div>
+                    </div>
+                    <div class="library-extra">
+                        <p class="meta" th:text="${item.library.operatingTime}">운영시간</p>
+                        <p class="meta" th:text="${item.library.closed}">휴관일</p>
+                    </div>
+                </li>
+            </ul>
+        </div>
     </section>
 </div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script th:if="${response}">
+    (() => {
+        const mapEl = document.getElementById("map");
+        if (!mapEl) {
+            return;
+        }
+        const station = {
+            lat: parseFloat(mapEl.dataset.stationLat),
+            lng: parseFloat(mapEl.dataset.stationLng),
+            name: mapEl.dataset.stationName
+        };
+        const libraryItems = Array.from(document.querySelectorAll(".library-item")).map((item) => ({
+            lat: parseFloat(item.dataset.lat),
+            lng: parseFloat(item.dataset.lng),
+            name: item.dataset.name
+        }));
+        const map = L.map("map", {scrollWheelZoom: false});
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            attribution: "&copy; OpenStreetMap contributors"
+        }).addTo(map);
+        const markers = [];
+        const stationMarker = L.marker([station.lat, station.lng]).addTo(map).bindPopup(station.name);
+        markers.push(stationMarker);
+        libraryItems.forEach((library) => {
+            if (Number.isFinite(library.lat) && Number.isFinite(library.lng)) {
+                markers.push(L.marker([library.lat, library.lng]).addTo(map).bindPopup(library.name));
+            }
+        });
+        if (markers.length > 0) {
+            const bounds = L.latLngBounds(markers.map((marker) => marker.getLatLng()));
+            map.fitBounds(bounds, {padding: [60, 60], maxZoom: 14});
+        }
+    })();
+</script>
+<script th:if="${response}">
+    (() => {
+        document.querySelectorAll(".library-item").forEach((item) => {
+            item.addEventListener("click", (event) => {
+                const target = event.target;
+                if (target && target.closest("a")) {
+                    return;
+                }
+                item.classList.toggle("open");
+            });
+        });
+    })();
+</script>
 </body>
 </html>

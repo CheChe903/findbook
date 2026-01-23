@@ -6,6 +6,9 @@ public record NearestLibraryResponse(
         double stationLongitude,
         BookSummary book,
         LibrarySummary library,
-        double distanceKm
+        double distanceKm,
+        int librariesCount,
+        int totalLibrariesCount,
+        java.util.List<LibraryDistanceSummary> libraries
 ) {
 }

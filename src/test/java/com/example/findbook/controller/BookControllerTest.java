@@ -1,7 +1,6 @@
 package com.example.findbook.controller;
 
 import com.example.findbook.config.Data4LibraryProperties;
-import com.example.findbook.config.StationProperties;
 import com.example.findbook.dto.BookSearchResponse;
 import com.example.findbook.dto.BookSummary;
 import com.example.findbook.exception.ApiExceptionHandler;
@@ -55,8 +54,7 @@ class BookControllerTest {
 
     static class StubBookService extends BookService {
         StubBookService() {
-            super(new FakeClient(), new StationProperties("암사역", 37.55, 127.12),
-                    new Data4LibraryProperties("http://data4library.kr/api", "test", "11"));
+            super(new FakeClient(), new Data4LibraryProperties("http://data4library.kr/api", "test", "11"));
         }
 
         @Override
