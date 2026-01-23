@@ -52,37 +52,12 @@ public class BookService {
     public NearestLibraryResponse findNearestLibrary(String isbn13, StationLocation station, Double radiusKm) {
         double effectiveRadius = normalizeRadius(radiusKm);
         BookSummary book = getBookSummary(isbn13);
-        LibrarySearchResponseXml libraries = client.searchLibrariesByBook(
-                isbn13,
-                data4LibraryProperties.region(),
-                LIBRARY_PAGE_NO,
-                LIBRARY_PAGE_SIZE
-        );
-
-        List<LibraryXml> libraryList = Optional.ofNullable(libraries.getLibs()).orElse(List.of());
-        if (libraryList.isEmpty()) {
-            throw new NotFoundException("가까운 도서관을 찾을 수 없습니다.");
-        }
-
-        List<LibraryDistance> distances = libraryList.stream()
-                .map(mapper::toLibrarySummary)
-                .flatMap(Optional::stream)
-                .map(library -> toLibraryDistance(library, station))
-                .sorted(Comparator.comparingDouble(LibraryDistance::distanceKm))
-                .toList();
-
-        List<LibraryDistance> filtered = distances.stream()
-                .filter(distance -> distance.distanceKm() <= effectiveRadius)
-                .toList();
-        if (filtered.isEmpty()) {
-            throw new NotFoundException(String.format("반경 %.0fkm 내 도서관을 찾을 수 없습니다.", effectiveRadius));
-        }
-
+        List<LibraryXml> libraryList = fetchLibraries(isbn13);
+        List<LibraryDistance> distances = calculateDistances(libraryList, station);
+        List<LibraryDistance> filtered = filterByRadius(distances, effectiveRadius);
         LibraryDistance nearest = filtered.get(0);
         LibrarySummary library = nearest.library();
-        List<LibraryDistanceSummary> librarySummaries = filtered.stream()
-                .map(distance -> new LibraryDistanceSummary(distance.library(), distance.distanceKm()))
-                .toList();
+        List<LibraryDistanceSummary> librarySummaries = toSummaries(filtered);
         return new NearestLibraryResponse(
                 station.name(),
                 station.latitude(),
@@ -94,6 +69,45 @@ public class BookService {
                 libraryList.size(),
                 librarySummaries
         );
+    }
+
+    private List<LibraryXml> fetchLibraries(String isbn13) {
+        LibrarySearchResponseXml libraries = client.searchLibrariesByBook(
+                isbn13,
+                data4LibraryProperties.region(),
+                LIBRARY_PAGE_NO,
+                LIBRARY_PAGE_SIZE
+        );
+        List<LibraryXml> libraryList = Optional.ofNullable(libraries.getLibs()).orElse(List.of());
+        if (libraryList.isEmpty()) {
+            throw new NotFoundException("가까운 도서관을 찾을 수 없습니다.");
+        }
+        return libraryList;
+    }
+
+    private List<LibraryDistance> calculateDistances(List<LibraryXml> libraryList, StationLocation station) {
+        return libraryList.stream()
+                .map(mapper::toLibrarySummary)
+                .flatMap(Optional::stream)
+                .map(library -> toLibraryDistance(library, station))
+                .sorted(Comparator.comparingDouble(LibraryDistance::distanceKm))
+                .toList();
+    }
+
+    private List<LibraryDistance> filterByRadius(List<LibraryDistance> distances, double radiusKm) {
+        List<LibraryDistance> filtered = distances.stream()
+                .filter(distance -> distance.distanceKm() <= radiusKm)
+                .toList();
+        if (filtered.isEmpty()) {
+            throw new NotFoundException(String.format("반경 %.0fkm 내 도서관을 찾을 수 없습니다.", radiusKm));
+        }
+        return filtered;
+    }
+
+    private List<LibraryDistanceSummary> toSummaries(List<LibraryDistance> filtered) {
+        return filtered.stream()
+                .map(distance -> new LibraryDistanceSummary(distance.library(), distance.distanceKm()))
+                .toList();
     }
 
     private BookSummary getBookSummary(String isbn13) {

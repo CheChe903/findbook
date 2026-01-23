@@ -12,6 +12,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 @Controller
 public class BookViewController {
+    private static final double DEFAULT_RADIUS_KM = 5.0;
+
     private final BookService bookService;
     private final StationSearchService stationSearchService;
 
@@ -35,14 +37,11 @@ public class BookViewController {
             @RequestParam(defaultValue = "10") int pageSize,
             Model model
     ) {
-        model.addAttribute("stationName", "");
         if (keyword == null || keyword.isBlank()) {
-            model.addAttribute("errorMessage", "검색어를 입력해주세요.");
-            return "index";
+            return renderIndexError(model, station, "검색어를 입력해주세요.");
         }
         if (station == null || station.isBlank()) {
-            model.addAttribute("errorMessage", "역 이름을 입력해주세요.");
-            return "index";
+            return renderIndexError(model, station, "역 이름을 입력해주세요.");
         }
 
         try {
@@ -53,8 +52,7 @@ public class BookViewController {
             model.addAttribute("stationName", stationLocation.name());
             return "results";
         } catch (RuntimeException ex) {
-            model.addAttribute("errorMessage", ex.getMessage());
-            return "index";
+            return renderIndexError(model, station, ex.getMessage());
         }
     }
 
@@ -63,14 +61,11 @@ public class BookViewController {
                           @RequestParam(required = false) String station,
                           @RequestParam(required = false) Double radiusKm,
                           Model model) {
-        model.addAttribute("stationName", "");
         if (isbn13 == null || isbn13.isBlank()) {
-            model.addAttribute("errorMessage", "ISBN13을 입력해주세요.");
-            return "nearest";
+            return renderNearestError(model, station, radiusKm, "ISBN13을 입력해주세요.");
         }
         if (station == null || station.isBlank()) {
-            model.addAttribute("errorMessage", "역 이름을 입력해주세요.");
-            return "nearest";
+            return renderNearestError(model, station, radiusKm, "역 이름을 입력해주세요.");
         }
 
         try {
@@ -78,11 +73,23 @@ public class BookViewController {
             NearestLibraryResponse response = bookService.findNearestLibrary(isbn13, stationLocation, radiusKm);
             model.addAttribute("response", response);
             model.addAttribute("stationName", stationLocation.name());
-            model.addAttribute("radiusKm", radiusKm == null ? 5 : radiusKm);
+            model.addAttribute("radiusKm", radiusKm == null ? DEFAULT_RADIUS_KM : radiusKm);
             return "nearest";
         } catch (RuntimeException ex) {
-            model.addAttribute("errorMessage", ex.getMessage());
-            return "nearest";
+            return renderNearestError(model, station, radiusKm, ex.getMessage());
         }
+    }
+
+    private String renderIndexError(Model model, String station, String message) {
+        model.addAttribute("stationName", station == null ? "" : station);
+        model.addAttribute("errorMessage", message);
+        return "index";
+    }
+
+    private String renderNearestError(Model model, String station, Double radiusKm, String message) {
+        model.addAttribute("stationName", station == null ? "" : station);
+        model.addAttribute("radiusKm", radiusKm == null ? DEFAULT_RADIUS_KM : radiusKm);
+        model.addAttribute("errorMessage", message);
+        return "nearest";
     }
 }

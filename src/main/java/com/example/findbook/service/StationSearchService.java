@@ -24,17 +24,35 @@ public class StationSearchService {
 
     public StationLocation resolve(String input) {
         String normalized = normalizeStationName(input);
+        StationLocation cached = getCached(normalized);
+        if (cached != null) {
+            return cached;
+        }
+
+        StationLocation location = fetchStation(normalized);
+        putCache(normalized, location);
+        return location;
+    }
+
+    private StationLocation fetchStation(String normalized) {
+        String query = normalized + " 지하철역";
+        return client.searchStation(query)
+                .map(this::toStationLocation)
+                .orElseThrow(() -> new NotFoundException("역 정보를 찾을 수 없습니다."));
+    }
+
+    private StationLocation getCached(String normalized) {
         CachedStation cached = cache.get(normalized);
         long now = System.currentTimeMillis();
         if (cached != null && cached.expiresAt() > now) {
             return cached.location();
         }
+        return null;
+    }
 
-        StationLocation location = client.searchStation(normalized + " 지하철역")
-                .map(this::toStationLocation)
-                .orElseThrow(() -> new NotFoundException("역 정보를 찾을 수 없습니다."));
+    private void putCache(String normalized, StationLocation location) {
+        long now = System.currentTimeMillis();
         cache.put(normalized, new CachedStation(location, now + CACHE_TTL.toMillis()));
-        return location;
     }
 
     private StationLocation toStationLocation(NaverLocalItem item) {
