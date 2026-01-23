@@ -1,0 +1,6 @@
+# Gradle
+.gradle/
+build/
+
+# Private config
+src/main/resources/application-private.yml
