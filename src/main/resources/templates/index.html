@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>가까운 도서관 찾기</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+<div class="page">
+    <header class="header">
+        <h1>가까운 도서관 찾기</h1>
+        <p class="subtitle">기준 역: <span class="em" th:text="${stationName}">암사역</span></p>
+    </header>
+
+    <section class="card">
+        <h2>도서 검색</h2>
+        <form class="search-form" action="/search" method="get">
+            <input type="text" name="keyword" placeholder="도서 제목/키워드" required>
+            <button type="submit">검색</button>
+        </form>
+        <p class="error" th:if="${errorMessage}" th:text="${errorMessage}">에러</p>
+    </section>
+</div>
+</body>
+</html>

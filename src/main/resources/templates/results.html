@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>검색 결과</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+<div class="page">
+    <header class="header">
+        <h1>검색 결과</h1>
+        <p class="subtitle">기준 역: <span class="em" th:text="${stationName}">암사역</span></p>
+        <a class="link" href="/">다시 검색</a>
+    </header>
+
+    <section class="card">
+        <p class="summary">총 <span class="em" th:text="${response.total}">0</span>건</p>
+        <ul class="list">
+            <li class="list-item" th:each="book : ${books}">
+                <div class="book">
+                    <div>
+                        <h3 th:text="${book.title}">도서 제목</h3>
+                        <p class="meta" th:text="${book.authors}">저자</p>
+                        <p class="meta" th:text="${book.publisher}">출판사</p>
+                    </div>
+                    <div class="actions">
+                        <a class="button" th:href="@{/nearest(isbn13=${book.isbn13})}">가까운 도서관 찾기</a>
+                    </div>
+                </div>
+            </li>
+        </ul>
+    </section>
+</div>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>가까운 도서관</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+<div class="page">
+    <header class="header">
+        <h1>가까운 도서관</h1>
+        <p class="subtitle">기준 역: <span class="em" th:text="${stationName}">암사역</span></p>
+        <a class="link" href="/">다시 검색</a>
+    </header>
+
+    <section class="card" th:if="${errorMessage}">
+        <p class="error" th:text="${errorMessage}">에러</p>
+    </section>
+
+    <section class="card" th:if="${response}">
+        <h2 th:text="${response.book.title}">도서 제목</h2>
+        <p class="meta" th:text="${response.book.authors}">저자</p>
+        <p class="meta" th:text="${response.book.publisher}">출판사</p>
+
+        <div class="divider"></div>
+
+        <h3 th:text="${response.library.name}">도서관</h3>
+        <p class="meta" th:text="${response.library.address}">주소</p>
+        <p class="meta" th:text="${response.library.tel}">전화번호</p>
+        <p class="meta" th:text="${response.library.operatingTime}">운영시간</p>
+        <p class="meta" th:text="${response.library.closed}">휴관일</p>
+        <p class="distance">거리: <span class="em" th:text="${#numbers.formatDecimal(response.distanceKm,1,2)}">0.00</span> km</p>
+        <a class="link" th:if="${response.library.homepage}" th:href="${response.library.homepage}" target="_blank">홈페이지</a>
+    </section>
+</div>
+</body>
+</html>
