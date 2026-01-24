@@ -35,6 +35,7 @@
     <form class="radius-form" action="/nearest" method="get" th:if="${isbn13}">
         <input type="hidden" name="isbn13" th:value="${isbn13}">
         <input type="hidden" name="station" th:value="${stationInput != null ? stationInput : stationName}">
+        <input type="hidden" name="libraryPage" value="1">
         <label for="radiusKm">반경</label>
         <select id="radiusKm" name="radiusKm" onchange="this.form.submit()">
             <option value="1" th:selected="${radiusKm == 1}">1km</option>
@@ -69,31 +70,13 @@
                 <h3 th:text="${response.library.name}">도서관</h3>
                 <span class="pill">거리 <span th:text="${#numbers.formatDecimal(response.distanceKm,1,2)}">0.00</span> km</span>
             </div>
-            <p class="meta" th:text="${response.library.address}">주소</p>
-            <p class="meta" th:text="${response.library.tel}">전화번호</p>
-            <p class="meta" th:text="${response.library.operatingTime}">운영시간</p>
-            <p class="meta" th:text="${response.library.closed}">휴관일</p>
-            <p class="meta">
-                보유 도서관 수:
-                <span th:text="${response.librariesCount}">0</span>곳 / 전체
-                <span th:text="${response.totalLibrariesCount}">0</span>곳
-            </p>
-            <p class="meta">
-                역 위치: <span th:text="${#numbers.formatDecimal(response.stationLatitude,1,6)}">0</span>,
-                <span th:text="${#numbers.formatDecimal(response.stationLongitude,1,6)}">0</span>
-            </p>
-            <p class="meta">
-                도서관 위치: <span th:text="${#numbers.formatDecimal(response.library.latitude,1,6)}">0</span>,
-                <span th:text="${#numbers.formatDecimal(response.library.longitude,1,6)}">0</span>
-            </p>
-            <a class="button" th:if="${response.library.homepage}" th:href="${response.library.homepage}" target="_blank">홈페이지</a>
         </div>
 
         <div class="list-panel">
             <h4>보유 도서관 목록 <span class="muted">(반경 <span th:text="${radiusKm}">5</span>km 기준)</span></h4>
             <ul class="library-list">
                 <li class="library-item"
-                    th:each="item : ${response.libraries}"
+                    th:each="item : ${libraries}"
                     th:attr="data-lat=${item.library.latitude},
                              data-lng=${item.library.longitude},
                              data-name=${item.library.name}">
@@ -114,6 +97,32 @@
                     </div>
                 </li>
             </ul>
+            <div class="map-source" aria-hidden="true">
+                <div class="map-item"
+                     th:each="item : ${response.libraries}"
+                     th:attr="data-lat=${item.library.latitude},
+                              data-lng=${item.library.longitude},
+                              data-name=${item.library.name}">
+                </div>
+            </div>
+            <nav class="pagination" th:if="${response.libraries.size() > 0}"
+                 th:with="pageNo=${libraryPage},
+                          pageSize=${libraryPageSize},
+                          totalPages=${(response.libraries.size() + pageSize - 1) / pageSize},
+                          start=${pageNo - 4 > 1 ? pageNo - 4 : 1},
+                          end=${start + 9 > totalPages ? totalPages : start + 9}">
+                <a class="page-link"
+                   th:if="${pageNo > 1}"
+                   th:href="@{/nearest(isbn13=${isbn13}, station=${stationInput != null ? stationInput : stationName}, radiusKm=${radiusKm}, libraryPage=${pageNo - 1})}">이전</a>
+                <a class="page-link"
+                   th:each="page : ${#numbers.sequence(start, end)}"
+                   th:classappend="${page == pageNo} ? 'active' : ''"
+                   th:href="@{/nearest(isbn13=${isbn13}, station=${stationInput != null ? stationInput : stationName}, radiusKm=${radiusKm}, libraryPage=${page})}"
+                   th:text="${page}">1</a>
+                <a class="page-link"
+                   th:if="${pageNo < totalPages}"
+                   th:href="@{/nearest(isbn13=${isbn13}, station=${stationInput != null ? stationInput : stationName}, radiusKm=${radiusKm}, libraryPage=${pageNo + 1})}">다음</a>
+            </nav>
         </div>
     </section>
 </div>
@@ -130,7 +139,7 @@
             lng: parseFloat(mapEl.dataset.stationLng),
             name: mapEl.dataset.stationName
         };
-        const libraryItems = Array.from(document.querySelectorAll(".library-item")).map((item) => ({
+        const libraryItems = Array.from(document.querySelectorAll(".map-item")).map((item) => ({
             lat: parseFloat(item.dataset.lat),
             lng: parseFloat(item.dataset.lng),
             name: item.dataset.name

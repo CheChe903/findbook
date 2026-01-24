@@ -370,6 +370,10 @@ body {
     gap: 12px;
 }
 
+.map-source {
+    display: none;
+}
+
 .library-item {
     display: flex;
     flex-direction: column;
