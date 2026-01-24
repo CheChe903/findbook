@@ -13,9 +13,7 @@ import com.example.findbook.integration.xml.BookSearchResponseXml;
 import com.example.findbook.integration.xml.LibrarySearchResponseXml;
 import com.example.findbook.service.BookService;
 import com.example.findbook.service.StationSearchService;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
 import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
 import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
 import org.springframework.test.web.servlet.MockMvc;
@@ -26,18 +24,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 class LibraryControllerTest {
-    private MockMvc mockMvc;
-
-    @BeforeEach
-    void setUp() {
+    private MockMvc buildMockMvc() {
         BookService bookService = new StubBookService();
-        StationSearchService stationSearchService = Mockito.mock(StationSearchService.class);
-        Mockito.when(stationSearchService.resolve(Mockito.anyString()))
-                .thenReturn(new StationLocation("암사역", 37.55, 127.12));
+        StationSearchService stationSearchService = new FakeStationSearchService();
         LibraryController controller = new LibraryController(bookService, stationSearchService);
         LocalValidatorFactoryBean validator = new LocalValidatorFactoryBean();
         validator.afterPropertiesSet();
-        mockMvc = MockMvcBuilders.standaloneSetup(controller)
+        return MockMvcBuilders.standaloneSetup(controller)
                 .setControllerAdvice(new ApiExceptionHandler())
                 .setValidator(validator)
                 .setMessageConverters(new MappingJackson2HttpMessageConverter())
@@ -45,18 +38,30 @@ class LibraryControllerTest {
     }
 
     @Test
-    void returnsBadRequestWhenIsbnMissing() throws Exception {
-        mockMvc.perform(get("/api/libraries/nearest"))
-                .andExpect(status().isBadRequest());
+    void missing_isbn_returns_bad_request() throws Exception {
+        // given
+        MockMvc sut = buildMockMvc();
+
+        // when
+        var result = sut.perform(get("/api/v1/libraries/nearest"));
+
+        // then
+        result.andExpect(status().isBadRequest());
     }
 
     @Test
-    void returnsNearestLibrary() throws Exception {
-        mockMvc.perform(get("/api/libraries/nearest")
-                        .param("isbn13", "9788934972464")
-                        .param("station", "암사")
-                        .param("radiusKm", "5"))
-                .andExpect(status().isOk())
+    void nearest_library_returns_response() throws Exception {
+        // given
+        MockMvc sut = buildMockMvc();
+
+        // when
+        var result = sut.perform(get("/api/v1/libraries/nearest")
+                .param("isbn13", "9788934972464")
+                .param("station", "암사")
+                .param("radiusKm", "5"));
+
+        // then
+        result.andExpect(status().isOk())
                 .andExpect(jsonPath("$.library.name").value("Near Library"));
     }
 
@@ -87,6 +92,17 @@ class LibraryControllerTest {
         @Override
         public LibrarySearchResponseXml searchLibrariesByBook(String isbn13, String region, int pageNo, int pageSize) {
             return new LibrarySearchResponseXml();
+        }
+    }
+
+    static class FakeStationSearchService extends StationSearchService {
+        FakeStationSearchService() {
+            super(null);
+        }
+
+        @Override
+        public StationLocation resolve(String input) {
+            return new StationLocation("암사역", 37.55, 127.12);
         }
     }
 }

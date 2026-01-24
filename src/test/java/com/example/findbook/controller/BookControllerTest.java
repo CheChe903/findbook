@@ -9,7 +9,6 @@ import com.example.findbook.integration.xml.BookDetailResponseXml;
 import com.example.findbook.integration.xml.BookSearchResponseXml;
 import com.example.findbook.integration.xml.LibrarySearchResponseXml;
 import com.example.findbook.service.BookService;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
 import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
@@ -23,15 +22,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 class BookControllerTest {
-    private MockMvc mockMvc;
-
-    @BeforeEach
-    void setUp() {
+    private MockMvc buildMockMvc() {
         BookService bookService = new StubBookService();
         BookController controller = new BookController(bookService);
         LocalValidatorFactoryBean validator = new LocalValidatorFactoryBean();
         validator.afterPropertiesSet();
-        mockMvc = MockMvcBuilders.standaloneSetup(controller)
+        return MockMvcBuilders.standaloneSetup(controller)
                 .setControllerAdvice(new ApiExceptionHandler())
                 .setValidator(validator)
                 .setMessageConverters(new MappingJackson2HttpMessageConverter())
@@ -39,16 +35,28 @@ class BookControllerTest {
     }
 
     @Test
-    void returnsBadRequestWhenKeywordMissing() throws Exception {
-        mockMvc.perform(get("/api/books/search"))
-                .andExpect(status().isBadRequest());
+    void missing_keyword_returns_bad_request() throws Exception {
+        // given
+        MockMvc sut = buildMockMvc();
+
+        // when
+        var result = sut.perform(get("/api/v1/books/search"));
+
+        // then
+        result.andExpect(status().isBadRequest());
     }
 
     @Test
-    void returnsSearchResults() throws Exception {
-        mockMvc.perform(get("/api/books/search")
-                        .param("keyword", "역사"))
-                .andExpect(status().isOk())
+    void search_returns_results() throws Exception {
+        // given
+        MockMvc sut = buildMockMvc();
+
+        // when
+        var result = sut.perform(get("/api/v1/books/search")
+                .param("keyword", "역사"));
+
+        // then
+        result.andExpect(status().isOk())
                 .andExpect(jsonPath("$.books[0].isbn13").value("9788934972464"));
     }
 

@@ -24,32 +24,38 @@ class BookServiceTest {
     private final Data4LibraryProperties apiProps = new Data4LibraryProperties("http://data4library.kr/api", "test", "11");
 
     @Test
-    void findsNearestLibraryAmongHoldingLibraries() {
+    void nearest_library_is_selected_from_filtered_results() {
+        // given
         Data4LibraryClient client = new FakeData4LibraryClient();
-        BookService service = new BookService(client, apiProps);
+        BookService sut = new BookService(client, apiProps);
 
-        NearestLibraryResponse response = service.findNearestLibrary(
+        // when
+        NearestLibraryResponse result = sut.findNearestLibrary(
                 "9788934972464",
                 new StationLocation("암사역", 37.55017888309653, 127.12756000306506),
                 5.0
         );
 
-        assertThat(response.library().name()).isEqualTo("Near Library");
-        assertThat(response.distanceKm()).isEqualTo(0.0);
-        assertThat(response.librariesCount()).isEqualTo(1);
-        assertThat(response.totalLibrariesCount()).isEqualTo(2);
-        assertThat(response.libraries()).hasSize(1);
+        // then
+        assertThat(result.library().name()).isEqualTo("Near Library");
+        assertThat(result.distanceKm()).isEqualTo(0.0);
+        assertThat(result.librariesCount()).isEqualTo(1);
+        assertThat(result.totalLibrariesCount()).isEqualTo(2);
+        assertThat(result.libraries()).hasSize(1);
     }
 
     @Test
-    void mapsBookSearchResults() {
+    void search_maps_book_results() {
+        // given
         Data4LibraryClient client = new FakeData4LibraryClient();
-        BookService service = new BookService(client, apiProps);
+        BookService sut = new BookService(client, apiProps);
 
-        BookSearchResponse response = service.searchBooks("역사", 1, 2);
+        // when
+        BookSearchResponse result = sut.searchBooks("역사", 1, 2);
 
-        assertThat(response.books()).hasSize(1);
-        assertThat(response.books().get(0).isbn13()).isEqualTo("9788934972464");
+        // then
+        assertThat(result.books()).hasSize(1);
+        assertThat(result.books().get(0).isbn13()).isEqualTo("9788934972464");
     }
 
     private static class FakeData4LibraryClient implements Data4LibraryClient {

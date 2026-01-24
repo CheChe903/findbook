@@ -32,18 +32,19 @@
         <p class="error" th:text="${errorMessage}">에러</p>
     </section>
 
+    <form class="radius-form" action="/nearest" method="get" th:if="${isbn13}">
+        <input type="hidden" name="isbn13" th:value="${isbn13}">
+        <input type="hidden" name="station" th:value="${stationInput != null ? stationInput : stationName}">
+        <label for="radiusKm">반경</label>
+        <select id="radiusKm" name="radiusKm" onchange="this.form.submit()">
+            <option value="1" th:selected="${radiusKm == 1}">1km</option>
+            <option value="3" th:selected="${radiusKm == 3}">3km</option>
+            <option value="5" th:selected="${radiusKm == 5}">5km</option>
+            <option value="10" th:selected="${radiusKm == 10}">10km</option>
+        </select>
+    </form>
+
     <section class="detail" th:if="${response}">
-        <form class="radius-form" action="/nearest" method="get">
-            <input type="hidden" name="isbn13" th:value="${response.book.isbn13}">
-            <input type="hidden" name="station" th:value="${stationName}">
-            <label for="radiusKm">반경</label>
-            <select id="radiusKm" name="radiusKm" onchange="this.form.submit()">
-                <option value="1" th:selected="${radiusKm == 1}">1km</option>
-                <option value="3" th:selected="${radiusKm == 3}">3km</option>
-                <option value="5" th:selected="${radiusKm == 5}">5km</option>
-                <option value="10" th:selected="${radiusKm == 10}">10km</option>
-            </select>
-        </form>
         <div class="book-panel">
             <div class="cover">
                 <img th:if="${#strings.isEmpty(response.book.imageUrl) == false}" th:src="${response.book.imageUrl}" alt="책 표지">

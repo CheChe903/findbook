@@ -42,7 +42,7 @@
                     <p class="meta" th:text="${book.authors}">저자</p>
                     <p class="meta" th:text="${book.publisher}">출판사</p>
                     <div class="book-actions">
-                        <a class="button" th:href="@{/nearest(isbn13=${book.isbn13}, station=${stationName}, radiusKm=5)}">가까운 도서관 찾기</a>
+                        <a class="button" th:href="@{/nearest(isbn13=${book.isbn13}, station=${stationInput != null ? stationInput : stationName}, radiusKm=5)}">가까운 도서관 찾기</a>
                     </div>
                 </div>
             </article>
@@ -55,15 +55,15 @@
                       end=${start + 9 > totalPages ? totalPages : start + 9}">
             <a class="page-link"
                th:if="${pageNo > 1}"
-               th:href="@{/search(keyword=${response.keyword}, station=${stationName}, pageNo=${pageNo - 1}, pageSize=${pageSize})}">이전</a>
+               th:href="@{/search(keyword=${response.keyword}, station=${stationInput != null ? stationInput : stationName}, pageNo=${pageNo - 1}, pageSize=${pageSize})}">이전</a>
             <a class="page-link"
                th:each="page : ${#numbers.sequence(start, end)}"
                th:classappend="${page == pageNo} ? 'active' : ''"
-               th:href="@{/search(keyword=${response.keyword}, station=${stationName}, pageNo=${page}, pageSize=${pageSize})}"
+               th:href="@{/search(keyword=${response.keyword}, station=${stationInput != null ? stationInput : stationName}, pageNo=${page}, pageSize=${pageSize})}"
                th:text="${page}">1</a>
             <a class="page-link"
                th:if="${pageNo < totalPages}"
-               th:href="@{/search(keyword=${response.keyword}, station=${stationName}, pageNo=${pageNo + 1}, pageSize=${pageSize})}">다음</a>
+               th:href="@{/search(keyword=${response.keyword}, station=${stationInput != null ? stationInput : stationName}, pageNo=${pageNo + 1}, pageSize=${pageSize})}">다음</a>
         </nav>
     </section>
 </div>

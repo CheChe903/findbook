@@ -50,6 +50,7 @@ public class BookViewController {
             model.addAttribute("response", response);
             model.addAttribute("books", response.books());
             model.addAttribute("stationName", stationLocation.name());
+            model.addAttribute("stationInput", station);
             return "results";
         } catch (RuntimeException ex) {
             return renderIndexError(model, station, ex.getMessage());
@@ -62,10 +63,10 @@ public class BookViewController {
                           @RequestParam(required = false) Double radiusKm,
                           Model model) {
         if (isbn13 == null || isbn13.isBlank()) {
-            return renderNearestError(model, station, radiusKm, "ISBN13을 입력해주세요.");
+            return renderNearestError(model, isbn13, station, radiusKm, "ISBN13을 입력해주세요.");
         }
         if (station == null || station.isBlank()) {
-            return renderNearestError(model, station, radiusKm, "역 이름을 입력해주세요.");
+            return renderNearestError(model, isbn13, station, radiusKm, "역 이름을 입력해주세요.");
         }
 
         try {
@@ -74,9 +75,11 @@ public class BookViewController {
             model.addAttribute("response", response);
             model.addAttribute("stationName", stationLocation.name());
             model.addAttribute("radiusKm", radiusKm == null ? DEFAULT_RADIUS_KM : radiusKm);
+            model.addAttribute("isbn13", isbn13);
+            model.addAttribute("stationInput", station);
             return "nearest";
         } catch (RuntimeException ex) {
-            return renderNearestError(model, station, radiusKm, ex.getMessage());
+            return renderNearestError(model, isbn13, station, radiusKm, ex.getMessage());
         }
     }
 
@@ -86,10 +89,12 @@ public class BookViewController {
         return "index";
     }
 
-    private String renderNearestError(Model model, String station, Double radiusKm, String message) {
+    private String renderNearestError(Model model, String isbn13, String station, Double radiusKm, String message) {
         model.addAttribute("stationName", station == null ? "" : station);
         model.addAttribute("radiusKm", radiusKm == null ? DEFAULT_RADIUS_KM : radiusKm);
         model.addAttribute("errorMessage", message);
+        model.addAttribute("isbn13", isbn13);
+        model.addAttribute("stationInput", station);
         return "nearest";
     }
 }

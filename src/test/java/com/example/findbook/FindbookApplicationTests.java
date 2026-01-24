@@ -6,6 +6,9 @@ import org.springframework.boot.test.context.SpringBootTest;
 @SpringBootTest
 class FindbookApplicationTests {
     @Test
-    void contextLoads() {
+    void context_loads() {
+        // given
+        // when
+        // then
     }
 }

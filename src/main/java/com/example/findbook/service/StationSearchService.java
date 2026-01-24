@@ -56,7 +56,7 @@ public class StationSearchService {
     }
 
     private StationLocation toStationLocation(NaverLocalItem item) {
-        String name = stripHtml(Optional.ofNullable(item.title()).orElse("")).replaceAll("\\s+", "");
+        String name = normalizeStationName(stripHtml(Optional.ofNullable(item.title()).orElse("")));
         double longitude = parseDouble(item.mapx());
         double latitude = parseDouble(item.mapy());
         if (Double.isNaN(latitude) || Double.isNaN(longitude)) {
@@ -70,7 +70,10 @@ public class StationSearchService {
             return "";
         }
         String normalized = input.replaceAll("\\s+", "");
-        if (!normalized.endsWith("역")) {
+        int stationIndex = normalized.indexOf("역");
+        if (stationIndex >= 0) {
+            normalized = normalized.substring(0, stationIndex + 1);
+        } else {
             normalized = normalized + "역";
         }
         return normalized;
@@ -85,7 +88,11 @@ public class StationSearchService {
             return Double.NaN;
         }
         try {
-            return Double.parseDouble(value);
+            double parsed = Double.parseDouble(value);
+            if (Math.abs(parsed) > 1000) {
+                return parsed / 1_000_0000.0;
+            }
+            return parsed;
         } catch (NumberFormatException ex) {
             return Double.NaN;
         }

@@ -11,7 +11,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class XmlParsingTest {
     @Test
-    void parsesBookSearchDocs() throws Exception {
+    void book_search_xml_parses_docs() throws Exception {
+        // given
         String xml = new String(
                 XmlParsingTest.class.getResourceAsStream("/book-search-macbook.xml").readAllBytes(),
                 StandardCharsets.UTF_8
@@ -19,10 +20,12 @@ class XmlParsingTest {
         XmlMapper mapper = new XmlMapper();
         mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
-        BookSearchResponseXml response = mapper.readValue(xml, BookSearchResponseXml.class);
+        // when
+        BookSearchResponseXml result = mapper.readValue(xml, BookSearchResponseXml.class);
 
-        assertThat(response.getNumFound()).isEqualTo(6);
-        assertThat(response.getDocs()).hasSize(3);
-        assertThat(response.getDocs().get(0).getIsbn13()).isEqualTo("9791165348274");
+        // then
+        assertThat(result.getNumFound()).isEqualTo(6);
+        assertThat(result.getDocs()).hasSize(3);
+        assertThat(result.getDocs().get(0).getIsbn13()).isEqualTo("9791165348274");
     }
 }
